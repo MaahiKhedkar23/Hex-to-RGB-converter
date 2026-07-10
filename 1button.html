@@ -9,23 +9,27 @@
     <title>Hex to RGB converter</title>
 </head>
 
-<body class="bg-[#ccd5ae] text-white font-serif min-h-screen flex items-center justify-center">
+<body class="bg-[#ccd5ae] font-serif min-h-screen flex items-center justify-center">
     <main class="max-w-xl w-full p-6 space-y-6">
-        <h1 class="text-3xl text-center font-bold bg-[#4a5759] p-1 rounded-lg"> HEX CODE TO RGB CONVERTER </h1>
-        <h1 class="text-2xl font-semibold text-center">🎨 COLOR ME 👇🏻</h1>
+        <h1 class="text-3xl text-center font-bold bg-[#4a5759] text-white p-1 rounded-lg"> HEX CODE TO RGB CONVERTER </h1>
+        <h2 class="text-2xl font-semibold text-center text-[#4a5759]"><span aria-hidden="true">🎨</span> COLOR ME <span aria-hidden="true">👇🏻</span></h2>
 
-        <div id="cbox" class="w-full h-[300px] rounded-xl border-4 border-white bg-white transition-all duration-300">
+        <div id="cbox" role="img" aria-live="polite" aria-label="Color preview: none selected yet"
+            class="w-full h-[300px] rounded-xl border-4 border-[#4a5759] bg-white transition-all duration-300">
         </div>
 
         <div class="bg-[#faedcd] rounded-lg p-4 flex items-center shadow-md space-x-4">
-            <span class="text-black font-medium">#</span>
-            <input class="border-none outline-none w-full text-black text-lg bg-[#faedcd]" type="text" id="ccode"
-                onkeyup="checkval()" placeholder="Enter hex code " />
-            <button class="bg-[#d4a373] hover:bg-[#e29578] transition text-white font-semibold px-4 py-2 rounded-md"
+            <label for="ccode" class="sr-only">Hex color code (without the # symbol)</label>
+            <span class="text-black font-medium" aria-hidden="true">#</span>
+            <input class="border-none outline-none focus:ring-2 focus:ring-[#4a5759] rounded w-full text-black text-lg bg-[#faedcd] placeholder:text-gray-600"
+                type="text" id="ccode" onkeyup="checkval()" placeholder="Enter hex code "
+                aria-describedby="ccode-error" aria-invalid="false" />
+            <button class="bg-[#d4a373] hover:bg-[#e29578] transition text-black font-semibold px-4 py-2 rounded-md"
                 onclick="changecolor()">Apply</button>
         </div>
+        <p id="ccode-error" class="text-red-700 font-medium text-center" aria-live="polite"></p>
 
-        <div id="rgb"
+        <div id="rgb" role="status" aria-live="polite"
             class="bg-[#faedcd] text-black rounded-lg p-4 shadow-md grid grid-cols-3 gap-4 text-center font-semibold">
             <p id="r">R : -</p>
             <p id="g">G : -</p>
@@ -42,18 +46,28 @@
 
         function changecolor() {
             var ccode = document.getElementById("ccode").value;
-            document.getElementById('cbox').setAttribute('style', `background-color:#${ccode}`)
-            rgbcode();
+            var input = document.getElementById("ccode");
+            var errorEl = document.getElementById("ccode-error");
+            var cbox = document.getElementById("cbox");
+            var isValid = /^[0-9a-fA-F]{6}$/.test(ccode);
+
+            if (!isValid) {
+                input.setAttribute('aria-invalid', 'true');
+                errorEl.textContent = 'Please enter a valid 6-character hex code (0-9, A-F).';
+                return;
+            }
+
+            input.setAttribute('aria-invalid', 'false');
+            errorEl.textContent = '';
+            cbox.setAttribute('style', `background-color:#${ccode}`);
+            cbox.setAttribute('aria-label', `Color preview: #${ccode}`);
+            rgbcode(ccode);
         }
 
-        function rgbcode() {
-            var r, g, b;
-            var ccode = document.getElementById("ccode").value;
-            if (ccode.length == 6) {
-                r = parseInt(ccode.slice(0, 2), 16);
-                g = parseInt(ccode.slice(2, 4), 16);
-                b = parseInt(ccode.slice(4, 6), 16);
-            }
+        function rgbcode(ccode) {
+            var r = parseInt(ccode.slice(0, 2), 16);
+            var g = parseInt(ccode.slice(2, 4), 16);
+            var b = parseInt(ccode.slice(4, 6), 16);
             document.getElementById("r").innerHTML = `R : ${r}`;
             document.getElementById("g").innerHTML = `G : ${g}`;
             document.getElementById("b").innerHTML = `B : ${b}`;
